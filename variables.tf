@@ -54,22 +54,6 @@ variable "authentication_type" {
     condition     = contains(["identityBased", "keyBased"], var.authentication_type)
     error_message = "authentication_type must be identityBased or keyBased."
   }
-
-  validation {
-    condition = (
-      var.authentication_type == "identityBased" &&
-      var.endpoint_uri != null &&
-      var.entity_path != null &&
-      var.connection_string == null
-      ) || (
-      var.authentication_type == "keyBased" &&
-      var.connection_string != null &&
-      var.endpoint_uri == null &&
-      var.entity_path == null &&
-      var.identity_id == null
-    )
-    error_message = "identityBased requires endpoint_uri and entity_path and forbids connection_string. keyBased requires connection_string and forbids endpoint_uri, entity_path, and identity_id."
-  }
 }
 
 variable "identity_id" {

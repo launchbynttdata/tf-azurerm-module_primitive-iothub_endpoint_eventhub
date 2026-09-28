@@ -19,4 +19,24 @@ resource "azurerm_iothub_endpoint_eventhub" "endpoint" {
   endpoint_uri        = var.endpoint_uri
   entity_path         = var.entity_path
   connection_string   = var.connection_string
+
+  # Cross-variable checks belong here. A variable validation may only refer to
+  # itself before Terraform 1.9, and the CI floor proves ~> 1.5.
+  lifecycle {
+    precondition {
+      condition = (
+        var.authentication_type == "identityBased" &&
+        var.endpoint_uri != null &&
+        var.entity_path != null &&
+        var.connection_string == null
+        ) || (
+        var.authentication_type == "keyBased" &&
+        var.connection_string != null &&
+        var.endpoint_uri == null &&
+        var.entity_path == null &&
+        var.identity_id == null
+      )
+      error_message = "identityBased requires endpoint_uri and entity_path and forbids connection_string. keyBased requires connection_string and forbids endpoint_uri, entity_path, and identity_id."
+    }
+  }
 }
